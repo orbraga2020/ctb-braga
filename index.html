@@ -215,6 +215,38 @@
       .lbl-short { display: inline; }
     }
 
+    #data-tools {
+      position: fixed;
+      right: 12px;
+      bottom: 12px;
+      z-index: 100001;
+      display: flex;
+      gap: 8px;
+      padding: 7px;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      background: rgba(9, 13, 22, .94);
+      box-shadow: 0 8px 25px rgba(0,0,0,.28);
+      backdrop-filter: blur(8px);
+    }
+    #data-tools button {
+      min-height: 38px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 9px;
+      background: #f59e0b;
+      color: #090d16;
+      font: 700 13px Inter, sans-serif;
+      cursor: pointer;
+    }
+    #data-tools button:last-of-type { background: #334155; color: #f8fafc; }
+    #data-tools button:active { transform: scale(.97); }
+    @media (max-width: 760px) {
+      #data-tools { right: 8px; bottom: 8px; gap: 6px; padding: 6px; }
+      #data-tools button { min-height: 36px; padding: 0 10px; font-size: 12px; }
+    }
+    @media print { #data-tools { display: none !important; } }
+
     /* Suporte a Impressão Limpa */
     @media print {
       #hub-navbar {
@@ -276,6 +308,12 @@
   </header>
 
   <!-- Viewport dos 3 Aplicativos Isolados via srcdoc -->
+  <aside id="data-tools" aria-label="Backup dos dados">
+    <button type="button" id="backup-btn" title="Baixar cópia de segurança dos dados deste navegador">↓ Backup</button>
+    <button type="button" id="restore-btn" title="Restaurar uma cópia de segurança do CTB Braga">↑ Restaurar</button>
+    <input id="restore-file" type="file" accept="application/json,.json" hidden />
+  </aside>
+
   <main id="hub-viewport">
     <div id="wrap-app1" class="app-frame-wrapper active">
       <iframe id="frame-app1" class="isolated-app" title="Faz Tudo Braga - Orçamentos ES"></iframe>
@@ -6029,6 +6067,83 @@ render();
         }
       });
     }
+
+    const CTB_BACKUP_KEYS = [
+      'ftb_es_catalog_v2', 'ftb_es_provider_v2', 'ftb_es_active_quote_v2', 'ftb_es_saved_quotes_v2',
+      'dim5410_qdc', 'dim5410_rooms', 'dim5410_budget'
+    ];
+    function exportCtbBackup() {
+      try {
+        const data = {};
+        CTB_BACKUP_KEYS.forEach(key => {
+          const value = localStorage.getItem(key);
+          if (value !== null) data[key] = value;
+        });
+        const backup = {
+          app: 'CTB Braga',
+          format: 1,
+          savedAt: new Date().toISOString(),
+          storage: data
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'backup-ctb-braga-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        alert('Cópia de segurança baixada. Guarde esse arquivo fora do navegador, por exemplo no Google Drive.');
+      } catch (err) {
+        alert('Não consegui criar o backup neste navegador. Tente pelo Chrome atualizado.');
+      }
+    }
+
+    function restoreCtbBackup(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const backup = JSON.parse(reader.result);
+          if (!backup || backup.app !== 'CTB Braga' || backup.format !== 1 ||
+              !backup.storage || typeof backup.storage !== 'object' || Array.isArray(backup.storage) ||
+              Object.values(backup.storage).some(value => typeof value !== 'string')) {
+            throw new Error('Formato de backup inválido');
+          }
+          const entries = Object.entries(backup.storage);
+          if (!entries.length || entries.some(([key, value]) => !CTB_BACKUP_KEYS.includes(key) || !value)) throw new Error('Dados inválidos');
+          entries.forEach(([key, value]) => {
+            const parsed = JSON.parse(value);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Dados inválidos');
+            if (['ftb_es_catalog_v2','ftb_es_saved_quotes_v2','dim5410_qdc','dim5410_rooms','dim5410_budget'].includes(key) && !Array.isArray(parsed)) throw new Error('Dados inválidos');
+          });
+          if (!confirm('Restaurar os dados deste backup? Os dados atuais do CTB Braga neste navegador serão substituídos. Faça um backup deles antes, se precisar.')) return;
+          const previous = Object.fromEntries(CTB_BACKUP_KEYS.map(key => [key, localStorage.getItem(key)]));
+          try {
+            CTB_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+            entries.forEach(([key, value]) => localStorage.setItem(key, value));
+          } catch (error) {
+            CTB_BACKUP_KEYS.forEach(key => localStorage.removeItem(key));
+            Object.entries(previous).forEach(([key, value]) => { if (value !== null) localStorage.setItem(key, value); });
+            throw error;
+          }
+          alert('Backup restaurado. O CTB Braga será recarregado.');
+          location.reload();
+        } catch (err) {
+          alert('Esse arquivo não parece ser um backup válido do CTB Braga.');
+        }
+      };
+      reader.onerror = () => alert('Não consegui ler o arquivo de backup.');
+      reader.readAsText(file);
+    }
+
+    document.getElementById('backup-btn').addEventListener('click', exportCtbBackup);
+    document.getElementById('restore-btn').addEventListener('click', () => document.getElementById('restore-file').click());
+    document.getElementById('restore-file').addEventListener('change', event => {
+      const file = event.target.files && event.target.files[0];
+      if (file) restoreCtbBackup(file);
+      event.target.value = '';
+    });
 
     function switchHubApp(targetApp) {
       APPS.forEach(appKey => {
