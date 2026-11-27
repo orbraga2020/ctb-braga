@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ctb-braga-pwa-v2';
+const CACHE_NAME = 'ctb-braga-pwa-v3';
 const CORE_FILES = [
   './',
   './index.html',

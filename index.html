@@ -394,7 +394,7 @@
         </div>
         <div>
           <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">
-            Faz Tudo <span class="text-amber-400">Braga</span>
+            <span id="brand-display">Faz Tudo Braga</span>
           </h1>
           <p class="text-xs text-slate-400">Orçamentos Profissionais &amp; Tabela de Referência • Espírito Santo (ES)</p>
         </div>
@@ -472,8 +472,8 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
             <div class="sm:col-span-2">
-              <label class="block text-xs text-slate-500 mb-0.5 no-print">Nome / Empresa</label>
-              <input id="prov-name" type="text" value="Faz Tudo Braga" oninput="saveProvider()" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-900 focus:border-amber-500 focus:outline-none" />
+              <label class="block text-xs text-slate-500 mb-0.5 no-print">Nome / Empresa <span class="text-emerald-600">(editável)</span></label>
+              <input id="prov-name" type="text" value="Faz Tudo Braga" placeholder="Digite o nome da sua empresa" oninput="saveProvider()" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-bold text-slate-900 focus:border-amber-500 focus:outline-none" />
             </div>
             <div>
               <label class="block text-xs text-slate-500 mb-0.5 no-print">WhatsApp / Telefone</label>
@@ -911,6 +911,7 @@
       renderQuoteItems();
       renderPriceTable();
       renderSavedQuotes();
+      syncPrintHeader();
     }
 
     function setTodayDate() {
@@ -950,6 +951,7 @@
       const phone = document.getElementById('prov-phone').value;
       const city = document.getElementById('prov-city').value;
       const doc = document.getElementById('prov-doc').value;
+      document.getElementById('brand-display').textContent = brand;
       document.getElementById('print-brand-name').textContent = brand;
       document.getElementById('print-sign-provider').textContent = brand;
 
@@ -1489,6 +1491,60 @@
       header.sticky { position: static !important; }
       #pj-tabs .tab-btn { white-space: normal !important; flex-direction: column; justify-content: center; text-align: center; gap: 2px !important; padding: 7px 3px !important; font-size: 11.5px; line-height: 1.2; border-right: 1px solid #e2e8f0; border-top: 1px solid #e2e8f0; }
     }
+    /* Cômodos em cartões no celular: campos separados e sem tabela espremida. */
+    @media (max-width: 760px) {
+      #aba-comodos > .bg-white { padding: 14px !important; }
+      #aba-comodos .overflow-x-auto { overflow: visible !important; margin-top: 14px; }
+      #aba-comodos table, #aba-comodos tbody { display: block; width: 100%; }
+      #aba-comodos thead { display: none; }
+      #aba-comodos tbody tr {
+        display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 9px;
+        margin: 0 0 12px; padding: 13px; border: 1px solid #cbd5e1;
+        border-radius: 12px; background: #fff; box-shadow: 0 2px 7px rgba(15, 23, 42, .06);
+      }
+      #aba-comodos tbody td { display: block; min-width: 0; padding: 0 !important; text-align: left !important; font-size: 13px !important; }
+      #aba-comodos tbody td::before {
+        content: attr(data-label); display: block; margin: 0 0 5px; color: #475569;
+        font-size: 11px; font-weight: 700; line-height: 1.25;
+      }
+      #aba-comodos tbody td:nth-child(1), #aba-comodos tbody td:nth-child(2),
+      #aba-comodos tbody td:nth-child(8) { grid-column: 1 / -1; }
+      #aba-comodos tbody td:nth-child(3), #aba-comodos tbody td:nth-child(4),
+      #aba-comodos tbody td:nth-child(5), #aba-comodos tbody td:nth-child(6),
+      #aba-comodos tbody td:nth-child(7) { grid-column: span 3; }
+      #aba-comodos tbody td:nth-child(9) { grid-column: span 4; }
+      #aba-comodos tbody td:nth-child(10) { grid-column: span 2; display: flex; align-items: end; justify-content: end; }
+      #aba-comodos tbody input, #aba-comodos tbody select {
+        width: 100%; min-height: 42px; padding: 8px 10px !important; border: 1px solid #cbd5e1;
+        border-radius: 8px; background: #fff; color: #0f172a; font-size: 15px !important; line-height: 1.25;
+      }
+      #aba-comodos tbody td:nth-child(5), #aba-comodos tbody td:nth-child(6), #aba-comodos tbody td:nth-child(7) {
+        padding: 9px !important; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc;
+      }
+      #aba-comodos tbody td:nth-child(5)::before { content: "Área / Perímetro"; }
+      #aba-comodos tbody td:nth-child(6)::before { content: "Iluminação prevista"; }
+      #aba-comodos tbody td:nth-child(7)::before { content: "Tomadas TUG previstas"; }
+      #aba-comodos tbody td:nth-child(10)::before { content: none; }
+      #aba-comodos tbody td:nth-child(10) button {
+        min-width: 44px; min-height: 42px; border: 1px solid #fecaca; border-radius: 8px;
+        background: #fff1f2; color: #b91c1c;
+      }
+      #aba-comodos tfoot { display: block; width: 100%; }
+      #aba-comodos tfoot tr {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+        margin-top: 10px; padding: 12px; border: 1px solid #cbd5e1;
+        border-radius: 10px; background: #f8fafc;
+      }
+      #aba-comodos tfoot td { display: block; padding: 4px !important; text-align: left !important; }
+      #aba-comodos tfoot td:first-child { grid-column: 1 / -1; }
+      #aba-comodos tfoot td:nth-child(5)::before { content: "Área total"; }
+      #aba-comodos tfoot td:nth-child(6)::before { content: "Iluminação total"; }
+      #aba-comodos tfoot td:nth-child(7)::before { content: "Tomadas TUG total"; }
+      #aba-comodos tfoot td:nth-child(8)::before { content: "Potência TUE"; }
+      #aba-comodos tfoot td:nth-child(9)::before { content: "Total TUE"; }
+      #aba-comodos tfoot td:last-child { display: none; }
+    }
+
     .tab-btn.active {
       color: var(--cad-blue);
       border-bottom-color: var(--cad-accent);
@@ -1766,7 +1822,7 @@
           <div>
             <h2 class="font-bold text-base text-[#0f4c81]">Previsão de Cargas por Cômodo — ABNT NBR 5410 (Item 9.5.2)</h2>
             <p class="text-xs text-slate-500">
-              Cálculo automático: <strong>Iluminação</strong> (100 VA nos primeiros 6 m² + 60 VA a cada 4 m² inteiros) e <strong>TUGs</strong> (1 ponto/5 m ou 3,5 m de perímetro; 600 VA nas 3 primeiras em áreas molhadas).
+              Preencha cada ambiente no seu cartão. Cálculo automático: <strong>Iluminação</strong> (100 VA nos primeiros 6 m² + 60 VA a cada 4 m² inteiros) e <strong>TUGs</strong> (1 ponto/5 m ou 3,5 m de perímetro; 600 VA nas 3 primeiras em áreas molhadas).
             </p>
           </div>
           <button onclick="adicionarComodo()" class="px-3.5 py-2 rounded bg-[#0f4c81] hover:bg-[#093256] text-white text-xs font-semibold transition shadow-sm">
@@ -2397,11 +2453,11 @@
       const tbody = document.getElementById('tabelaComodosBody');
       tbody.innerHTML = comodosCalc.map(c => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2 px-2.5">
+          <td data-label="Cômodo / Ambiente" class="py-2 px-2.5">
             <input type="text" value="${c.nome}" oninput="atualizarCampoComodo(${c.id}, 'nome', this.value)"
               class="w-full rounded border border-slate-300 px-2 py-1 text-xs font-semibold text-slate-800 focus:border-[#0f4c81] focus:outline-none" />
           </td>
-          <td class="py-2 px-2.5">
+          <td data-label="Tipo de ambiente" class="py-2 px-2.5">
             <select onchange="atualizarCampoComodo(${c.id}, 'tipo', this.value)" class="w-full rounded border border-slate-300 px-2 py-1 text-xs bg-white">
               <option value="SECA" ${c.tipo === 'SECA' ? 'selected' : ''}>Área Seca (1/5m)</option>
               <option value="MOLHADA" ${c.tipo === 'MOLHADA' ? 'selected' : ''}>Cozinha / A. Serv. (1/3,5m)</option>
@@ -2409,32 +2465,32 @@
               <option value="CIRCULACAO" ${c.tipo === 'CIRCULACAO' ? 'selected' : ''}>Circulação / Hall</option>
             </select>
           </td>
-          <td class="py-2 px-2">
+          <td data-label="Largura (m)" class="py-2 px-2">
             <input type="number" step="0.1" min="0.8" value="${c.larg}" oninput="atualizarCampoComodo(${c.id}, 'larg', this.value)"
               class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs text-center font-mono-tech" />
           </td>
-          <td class="py-2 px-2">
+          <td data-label="Comprimento (m)" class="py-2 px-2">
             <input type="number" step="0.1" min="0.8" value="${c.comp}" oninput="atualizarCampoComodo(${c.id}, 'comp', this.value)"
               class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs text-center font-mono-tech" />
           </td>
-          <td class="py-2 px-2 text-right font-mono-tech text-xs text-slate-600" id="cell-area-${c.id}">
+          <td data-label="Área / Perímetro" class="py-2 px-2 text-right font-mono-tech text-xs text-slate-600" id="cell-area-${c.id}">
             ${c.area.toFixed(1)} m² / ${c.perimetro.toFixed(1)} m
           </td>
-          <td class="py-2 px-2 text-center font-mono-tech text-xs font-semibold text-[#0f4c81]" id="cell-ilum-${c.id}">
+          <td data-label="Iluminação prevista" class="py-2 px-2 text-center font-mono-tech text-xs font-semibold text-[#0f4c81]" id="cell-ilum-${c.id}">
             ${c.ilumVA} VA
           </td>
-          <td class="py-2 px-2 text-center font-mono-tech text-xs font-semibold text-emerald-700" id="cell-tug-${c.id}">
+          <td data-label="Tomadas TUG previstas" class="py-2 px-2 text-center font-mono-tech text-xs font-semibold text-emerald-700" id="cell-tug-${c.id}">
             ${c.tugQtd} pt / ${c.tugVA} VA
           </td>
-          <td class="py-2 px-2.5">
+          <td data-label="Equipamento específico (TUE)" class="py-2 px-2.5">
             <input type="text" value="${c.tueNome}" placeholder="Ex: Chuveiro, Split..." oninput="atualizarCampoComodo(${c.id}, 'tueNome', this.value)"
               class="w-full rounded border border-slate-300 px-2 py-1 text-xs text-slate-700" />
           </td>
-          <td class="py-2 px-2">
+          <td data-label="Potência do TUE (W)" class="py-2 px-2">
             <input type="number" step="50" min="0" value="${c.tuePot}" oninput="atualizarCampoComodo(${c.id}, 'tuePot', this.value)"
               class="w-full rounded border border-slate-300 px-1.5 py-1 text-xs text-right font-mono-tech" />
           </td>
-          <td class="py-2 px-2 text-center">
+          <td data-label="Remover" class="py-2 px-2 text-center">
             <button onclick="removerComodo(${c.id})" class="text-slate-400 hover:text-red-600 p-1" title="Excluir cômodo">
               <i class="fa-solid fa-trash-can"></i>
             </button>
